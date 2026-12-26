@@ -1,7 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kora — clothes and shoes</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Figtree:wght@400;600&display=swap"><link rel="stylesheet" href="style.css"></head><body>
-<header><a class="logo" href="/">kora<span>.ng</span></a>
-<form id="search"><input id="q" aria-label="Product or share code" placeholder="Got a code? e.g. F104"><button>Find</button></form></header>
-<main><nav class="sides"><button data-s="" aria-pressed="true">All</button><button data-s="F" aria-pressed="false">Her</button><button data-s="M" aria-pressed="false">Him</button></nav>
-<p id="msg" role="status">Loading products…</p><div id="grid" class="grid"></div></main>
+<header>
+<a class="logo" href="/"><svg width="44" height="44" viewBox="0 0 48 48" role="img" aria-label="Kora logo"><rect x="6" y="4" width="11" height="40" rx="5" fill="currentColor"/><path d="M20 23 36 5h9L28 25z" fill="#8E1F55" stroke="#8E1F55" stroke-width="3" stroke-linejoin="round"/><path d="M20 27l8-3 17 19H35z" fill="#0F6C80" stroke="#0F6C80" stroke-width="3" stroke-linejoin="round"/><circle cx="11.5" cy="11" r="2.8" fill="#F2A900"/></svg>kora<span>.ng</span></a>
+<form id="search"><input id="q" aria-label="Product or share code" placeholder="Got a code? e.g. F104"><button>Find</button></form>
+<a href="account.html">Cart and account</a>
+</header>
+<main>
+<div class="doors">
+<button class="door her" data-s="F" aria-pressed="false"><b>Her</b>Dresses, heels, bags</button>
+<button class="door him" data-s="M" aria-pressed="false"><b>Him</b>Shirts, sneakers, caps</button>
+</div>
+<p id="msg" role="status">Choose a side, or type a code.</p>
+<div class="grid" id="grid"></div>
+<section><h2>Watch and shop</h2><p id="novid">Videos of our pieces will appear here.</p><div class="clips" id="clips"></div></section>
+<section><h2>Promote and earn</h2><p>Buy an item, receive it and get your own share code. You earn 15% when someone else buys that item with your code. No video proof is needed.</p></section>
+</main>
+<dialog id="dlg"><div id="body"></div><button class="link" id="close">Close</button></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="common.js"></script><script src="shop.js"></script></body></html>
