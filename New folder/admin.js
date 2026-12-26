@@ -1,13 +1,12 @@
 let settings;
 const say=t=>{$('msg').textContent=t;scrollTo(0,0)};
-const must=r=>{if(r.error)throw r.error;return r.data};
 async function start(){
   const {data:{session}}=await db.auth.getSession();
   if(!session){$('login').hidden=false;$('panel').hidden=true;return}
   const me=must(await db.from('profiles').select('role').eq('id',session.user.id).single());
   if(me.role!=='admin'){await db.auth.signOut();return say('This account is not an admin.')}
   settings=must(await db.from('settings').select('*').single());
-  $('login').hidden=true;$('panel').hidden=false;await list();
+  $('login').hidden=true;$('panel').hidden=false;await list();await money();
 }
 async function list(){
   const data=must(await db.from('products').select('id,code,name,active').order('code'));
@@ -22,7 +21,7 @@ $('add').onsubmit=async e=>{e.preventDefault();const form=e.target,f=new FormDat
   try{
     id=must(await db.from('products').insert({code:f.get('code').toUpperCase(),name:f.get('name'),description:f.get('description'),price_ngn:f.get('price'),weight_kg:f.get('weight')}).select('id').single()).id;
     must(await db.from('product_costs').insert({product_id:id,cost_usd:f.get('cost')}));
-    must(await db.from('variants').insert({product_id:id,size:f.get('size'),colour:f.get('colour'),stock:f.get('stock')}));
+    must(await db.from('variants').insert(f.get('size').split(',').map(s=>s.trim()).filter(Boolean).map(size=>({product_id:id,size,colour:f.get('colour'),stock:f.get('stock')}))));
     for(const [field,kind] of [['photo','image'],['video','video']]){const file=f.get(field);if(!file.size)continue;
       const path=`${id}/${crypto.randomUUID()}.${file.name.split('.').pop().toLowerCase()}`;
       must(await db.storage.from('product-media').upload(path,file));
@@ -31,4 +30,4 @@ $('add').onsubmit=async e=>{e.preventDefault();const form=e.target,f=new FormDat
     form.reset();say('Saved. The product is now in your shop.');await list();
   }catch(err){if(id)await db.from('products').delete().eq('id',id);say(err.code==='23505'?'That code is already used. Choose another.':'Not saved: '+err.message)}
   btn.disabled=false};
-start().catch(e=>say('Could not load: '+e.message));
+addEventListener('DOMContentLoaded',()=>start().catch(e=>say('Could not load: '+e.message)));
