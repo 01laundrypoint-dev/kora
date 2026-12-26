@@ -1,0 +1,30 @@
+let user;
+const say=t=>{$('msg').textContent=t;scrollTo(0,0)};
+function cart(){const c=getCart();
+  fill('cart',c.map((i,n)=>el('p',{},`${i.name}: ${naira(i.price)} `,el('button',{textContent:'Remove',onclick:()=>{c.splice(n,1);setCart(c);cart()}}))),'Your cart is empty. Add items from the shop.');
+  if(c.length)$('cart').append(el('strong',{textContent:'Total: '+naira(c.reduce((t,i)=>t+i.price*i.qty,0))}))}
+async function load(){cart();
+  user=(await db.auth.getSession()).data.session?.user;
+  $('auth').hidden=!!user;$('mine').hidden=!user;if(!user)return;
+  const me=must(await db.from('profiles').select('full_name,phone').eq('id',user.id).single());
+  for(const k in me)$('details').elements[k].value=me[k]||'';
+  const orders=must(await db.from('orders').select('*,order_items(qty,variants(size,products(id,name,code)))').eq('user_id',user.id).order('created_at',{ascending:false}));
+  fill('orders',orders.map(o=>el('div',{className:'box'},el('strong',{textContent:`${naira(o.total_ngn)}, ${o.status.replace('_',' ')}`}),...o.order_items.map(i=>{const p=i.variants?.products;
+    const row=el('p',{textContent:p?`${i.qty} × ${p.code} ${p.name} `:'Item no longer listed'});
+    if(p&&o.status==='delivered')row.append(el('button',{textContent:'Get share code',onclick:async()=>{const {data,error}=await db.rpc('get_share_code',{product:p.id});say(error?error.message:`Your share code is ${data}. Share it so buyers can type it in the shop search.`)}}));
+    return row}))),'No orders yet.');
+  const earned=must(await db.from('earnings').select('*').eq('user_id',user.id));
+  fill('earnings',earned.map(e=>el('p',{textContent:`${naira(e.amount_ngn)}: ${e.paid_at?'paid':new Date(e.available_at)>new Date()?'due on '+new Date(e.available_at).toLocaleDateString('en-NG'):'ready for payout'}`})),'No earnings yet.')}
+const run=()=>load().catch(e=>say(e.message));
+$('auth').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),creds={email:f.get('email'),password:f.get('password')};
+  const r=e.submitter.value==='up'?await db.auth.signUp(creds):await db.auth.signInWithPassword(creds);
+  if(r.error)return say(r.error.message);say(r.data.session?'You are signed in.':'Check your email to confirm your account, then sign in.');run()};
+$('out').onclick=async()=>{await db.auth.signOut();run()};
+$('details').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('profiles').update(Object.fromEntries(new FormData(e.target))).eq('id',user.id);say(error?error.message:'Details saved.')};
+$('checkout').onsubmit=async e=>{e.preventDefault();const items=getCart();if(!items.length)return say('Your cart is empty.');
+  if(!$('details').checkValidity())return say('Add your name and phone, then save your details.');
+  const btn=e.target.querySelector('button');btn.disabled=true;
+  const {error}=await db.from('profiles').update(Object.fromEntries(new FormData($('details')))).eq('id',user.id);
+  const r=error?{error}:await db.rpc('place_order',{items,address:new FormData(e.target).get('address')});
+  btn.disabled=false;if(r.error)return say(r.error.message);setCart([]);e.target.reset();say('Order placed. We will contact you about payment.');run()};
+run();
