@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Kora account</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Figtree:wght@400;600&display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<header><a class="logo" href="/"><svg width="44" height="44" viewBox="0 0 48 48" role="img" aria-label="Kora logo"><rect x="6" y="4" width="11" height="40" rx="5" fill="currentColor"/><path d="M20 23 36 5h9L28 25z" fill="#8E1F55" stroke="#8E1F55" stroke-width="3" stroke-linejoin="round"/><path d="M20 27l8-3 17 19H35z" fill="#0F6C80" stroke="#0F6C80" stroke-width="3" stroke-linejoin="round"/><circle cx="11.5" cy="11" r="2.8" fill="#F2A900"/></svg>kora<span>.ng</span></a><a href="/">Back to shop</a></header>
+<main><p id="msg" role="status"></p><h2>Your cart</h2><div id="cart"></div>
+<form id="auth" class="box"><h2>Sign in or create an account</h2><p>You need an account to order, track and earn.</p><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password (at least 8 characters)<input name="password" type="password" minlength="8" required></label><button value="in">Sign in</button><button value="up">Create account</button></form>
+<div id="mine" hidden><button id="out">Sign out</button>
+<form id="details" class="box"><h2>Your details</h2><label>Full name<input name="full_name" required></label><label>Phone (WhatsApp)<input name="phone" type="tel" required></label><button>Save details</button></form>
+<form id="checkout" class="box"><h2>Place your order</h2><p>Online payment is not ready yet. We will contact you with payment details. Delivery fee is agreed then.</p><label>Delivery address<textarea name="address" required></textarea></label><button>Place order</button></form>
+<h2>Your orders</h2><p>After an item is delivered, get its share code. Post it anywhere. You earn when someone else buys that item with your code. No video proof is needed.</p><div id="orders"></div>
+<h2>Your earnings</h2><div id="earnings"></div></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="common.js"></script><script src="account.js"></script></body></html>
